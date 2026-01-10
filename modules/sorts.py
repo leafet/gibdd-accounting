@@ -1,6 +1,14 @@
 ﻿from data_access import GibddRecord, Fields
 
+
 def bubble_sort(records: list, compare) -> list:
+    """
+    Сортирует список записей методом пузырька.
+
+    :param records: Список записей для сортировки
+    :param compare: Функция сравнения двух записей
+    :return: Отсортированный список
+    """
     arr = records[:]
     n = len(arr)
 
@@ -11,7 +19,15 @@ def bubble_sort(records: list, compare) -> list:
 
     return arr
 
+
 def cmp_by_account_year_and_surname(a: GibddRecord, b: GibddRecord) -> bool:
+    """
+    Сравнивает записи по году постановки на учёт и фамилии.
+
+    :param a: Первая запись
+    :param b: Вторая запись
+    :return: True если a должна быть после b
+    """
     ay1 = int(a.get(Fields.ACCOUNT_YEAR))
     ay2 = int(b.get(Fields.ACCOUNT_YEAR))
 
@@ -20,10 +36,26 @@ def cmp_by_account_year_and_surname(a: GibddRecord, b: GibddRecord) -> bool:
 
     return a.get(Fields.SURNAME) > b.get(Fields.SURNAME)
 
+
 def sort_by_account_year_and_surname(records: list[GibddRecord]):
+    """
+    Сортирует записи по году постановки на учёт (возрастание) и фамилии (убывание).
+
+    :param records: Список записей
+    :return: Отсортированный список
+    """
     return bubble_sort(records, cmp_by_account_year_and_surname)
 
+
 def cmp_vaz(a: GibddRecord, b: GibddRecord) -> bool:
+    """
+    Сравнивает записи для сортировки владельцев автомобилей АвтоВАЗ.
+    Сортирует по: году производства (возр.), объёму двигателя (убыв.), фамилии (убыв.).
+
+    :param a: Первая запись
+    :param b: Вторая запись
+    :return: True если a должна быть после b
+    """
     py1 = int(a.get(Fields.PRODUCTION_YEAR))
     py2 = int(b.get(Fields.PRODUCTION_YEAR))
 
@@ -38,7 +70,14 @@ def cmp_vaz(a: GibddRecord, b: GibddRecord) -> bool:
 
     return a.get(Fields.SURNAME) > b.get(Fields.SURNAME)
 
+
 def sort_vaz_owners(records: list[GibddRecord]):
+    """
+    Фильтрует и сортирует владельцев автомобилей АвтоВАЗ.
+
+    :param records: Список всех записей
+    :return: Отсортированный список записей с автомобилями АвтоВАЗ
+    """
     AVTOVAZ_BRANDS = {
         'Lada', 'Лада', 'ВАЗ', 'Vaz', 'Lada Granta', 'Lada Vesta', 'Lada Kalina',
         'Lada Priora', 'Lada Niva', 'Lada Largus', 'Lada XRAY', 'Lada 4x4',
@@ -53,16 +92,32 @@ def sort_vaz_owners(records: list[GibddRecord]):
 
     return bubble_sort(vaz, cmp_vaz)
 
+
 def cmp_prod_year_and_brand(a: GibddRecord, b: GibddRecord) -> bool:
-    py1 = int(a.get(6))
-    py2 = int(b.get(6))
+    """
+    Сравнивает записи по году производства и бренду.
+
+    :param a: Первая запись
+    :param b: Вторая запись
+    :return: True если a должна быть после b
+    """
+    py1 = int(a.get(Fields.PRODUCTION_YEAR))
+    py2 = int(b.get(Fields.PRODUCTION_YEAR))
 
     if py1 != py2:
-        return py1 < py2      # ↓
+        return py1 < py2
 
-    return a.get(1) > b.get(1)
+    return a.get(Fields.CAR_BRAND) > b.get(Fields.CAR_BRAND)
+
 
 def sort_before_year(records: list[GibddRecord], year_limit: int):
+    """
+    Фильтрует автомобили произведённые до указанного года и сортирует их.
+
+    :param records: Список всех записей
+    :param year_limit: Граничный год производства (не включительно)
+    :return: Отсортированный список автомобилей произведённых до year_limit
+    """
     filtered = []
 
     for records in records:

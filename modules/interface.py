@@ -2,38 +2,87 @@
 from validations import validate_record
 from sorts import sort_by_account_year_and_surname, sort_vaz_owners, sort_before_year
 
+
 class MenuPage:
+    """
+    Константы для идентификации страниц меню.
+
+    Attributes:
+        MAIN: Главное меню программы
+        SORTS: Меню сортировок
+        INTERACTION: Меню взаимодействия с базой данных
+    """
     MAIN = 0
     SORTS = 1
     INTERACTION = 2
 
+
 class MenuItem:
+    """
+    Представляет элемент меню с текстом и действием.
+
+    Attributes:
+        text: Текст пункта меню для отображения
+        action: Функция, которая будет вызвана при выборе пункта
+    """
     def __init__(self, text: str, action):
+        """
+        Инициализирует элемент меню.
+
+        :param text: Текст для отображения в меню
+        :param action: Функция или метод для выполнения при выборе
+        """
         self.text = text
         self.action = action
 
+
 class Menu:
+    """
+    Управляет навигацией по меню программы и отображением интерфейса.
+
+    Attributes:
+        current_menu (int): Идентификатор текущей страницы меню
+        program_ended (bool): Флаг завершения работы программы
+    """
     def __init__(self):
+        """Инициализирует меню с главной страницей."""
         self.current_menu = MenuPage.MAIN
         self.program_ended = False
 
     def run(self):
+        """
+       Запускает главный цикл меню.
+       Отображает текущее меню до тех пор, пока программа не будет завершена.
+       """
         while not self.program_ended:
             self.draw_current_menu()
 
     def go(self, menu_page):
+        """
+        Переходит на указанную страницу меню.
+
+        :param menu_page: Идентификатор страницы из класса MenuPage
+        """
         self.current_menu = menu_page
 
     def exit(self):
+        """Завершает работу программы, устанавливая флаг завершения."""
         self.program_ended = True
 
     def print_separator_line(self, length=60, char="="):
         """
-        Печатает разделительную линию для визуального отделения действий
+        Печатает разделительную линию для визуального отделения действий.
+
+        :param length: Длина линии в символах (по умолчанию 60)
+        :param char: Символ для построения линии (по умолчанию "=")
         """
         print(char * length)
 
     def draw_current_menu(self):
+        """
+        Отображает текущую страницу меню на основе значения current_menu.
+        Использует словарь для сопоставления идентификаторов страниц с методами.
+        """
         menus = {
             MenuPage.MAIN: self.main_menu,
             MenuPage.SORTS: self.sorts_menu,
@@ -42,6 +91,13 @@ class Menu:
         menus.get(self.current_menu, self.main_menu)()
 
     def draw_menu(self, title: str, items: list[MenuItem]):
+        """
+        Отрисовывает меню с заголовком и списком пунктов.
+        Обрабатывает пользовательский ввод и выполняет выбранное действие.
+
+        :param title: Заголовок меню для отображения
+        :param items: Список объектов MenuItem для отображения
+        """
         self.print_separator_line()
 
         print(title)
@@ -63,6 +119,10 @@ class Menu:
             print("ТАКОГО ДЕЙСТВИЯ НЕ СУЩЕСТВУЕТ")
 
     def main_menu(self):
+        """
+        Отображает главное меню программы.
+        Предоставляет доступ к меню взаимодействия с БД, меню сортировок и выходу.
+        """
         self.draw_menu(
             "ГЛАВНОЕ МЕНЮ",
             [
@@ -76,6 +136,10 @@ class Menu:
         )
 
     def sorts_menu(self):
+        """
+        Отображает меню сортировок.
+        Предоставляет доступ к различным вариантам сортировки записей.
+        """
         self.draw_menu(
             "МЕНЮ СОРТИРОВОК",
             [
@@ -93,6 +157,10 @@ class Menu:
         )
 
     def interaction_menu(self):
+        """
+       Отображает меню взаимодействия с базой данных.
+       Предоставляет доступ к операциям просмотра, добавления, удаления и редактирования записей.
+       """
         self.draw_menu(
             "МЕНЮ ВЗАИМОДЕЙСТВИЯ",
             [
@@ -111,7 +179,9 @@ class Menu:
             ]
         )
 
+
 def delete_record_action():
+    """Обрабатывает действие удаления записи из базы."""
     reg_number = input("ВВЕДИТЕ ГОС. НОМЕР ДЛЯ УДАЛЕНИЯ: ").strip()
 
     if not reg_number:
@@ -141,17 +211,23 @@ def delete_record_action():
 
     print("ЗАПИСЬ УСПЕШНО УДАЛЕНА")
 
+
 def show_sorted_by_account_year_an_name_action():
+    """Отображает записи, отсортированные по году постановки на учёт и фамилии."""
     records = read_gibdd_records()
     sorted_records = sort_by_account_year_and_surname(records)
     print_gibdd_table(sorted_records)
 
+
 def show_sorted_avtovaz_action():
+    """Отображает владельцев автомобилей АвтоВАЗ в отсортированном виде."""
     records = read_gibdd_records()
     sorted_records = sort_vaz_owners(records)
     print_gibdd_table(sorted_records)
 
+
 def show_sorted_before_year_action():
+    """Отображает автомобили, произведённые до указанного года."""
     records = read_gibdd_records()
     try:
         year = int(input("ВВЕДИТЕ ГОД ПРОИЗВОДСТВА: "))
@@ -160,7 +236,9 @@ def show_sorted_before_year_action():
     except ValueError:
         print("НЕВЕРНЫЙ ФОРМАТ ГОДА ПРОИЗВОДСТВА")
 
+
 def add_record_action():
+    """Обрабатывает добавление новой записи в базу."""
     record_to_add_fields = []
 
     print("ВВЕДИТЕ НОВУЮ ЗАПИСЬ")
@@ -203,7 +281,9 @@ def add_record_action():
 
     print("ЗАПИСЬ УСПЕШНО ДОБАВЛЕНА")
 
+
 def edit_record_action():
+    """Обрабатывает редактирование существующей записи."""
     reg_number = input("ВВЕДИТЕ ГОС. НОМЕР ДЛЯ РЕДАКТИРОВАНИЯ: ").strip()
 
     record = get_record_by_gibdd_number(reg_number)
@@ -227,7 +307,14 @@ def edit_record_action():
         value = input(f"{header} [{old_value}]: ").strip()
         new_fields.append(value if value else old_value)
 
-    print("ОБНОМЛЁННАЯ ЗАПИСЬ")
+    errors = validate_record(new_fields)
+
+    if len(errors) != 0:
+        print("В ЗАПИСИ ПРИСУТСТВУЮТ СЛЕДУЮЩИЕ ОШИБКИ")
+        print(*errors, sep=" | ")
+        return
+
+    print("ОБНОВЛЁННАЯ ЗАПИСЬ")
     print_gibdd_table([GibddRecord(new_fields)])
 
     while True:
@@ -245,7 +332,14 @@ def edit_record_action():
     else:
         print("ОШИБКА РЕДАКТИРОВАНИЯ")
 
+
 def calc_column_widths(records: list) -> list[int]:
+    """
+    Вычисляет ширину колонок для форматированного вывода таблицы.
+
+    :param records: Список записей
+    :return: Список ширин для каждой колонки
+    """
     widths = [len(h) for h in HEADERS]
 
     for record in records:
@@ -256,20 +350,38 @@ def calc_column_widths(records: list) -> list[int]:
 
     return widths
 
+
 def print_separator(widths: list[int]):
+    """
+    Выводит разделительную линию для таблицы.
+
+    :param widths: Список ширин колонок
+    """
     line = "+"
     for w in widths:
         line += "-" * (w + 2) + "+"
     print(line)
 
+
 def print_row(values: list, widths: list[int]):
+    """
+    Выводит строку таблицы с выравниванием по ширине колонок.
+
+    :param values: Значения для вывода
+    :param widths: Ширины колонок
+    """
     row = "|"
     for value, width in zip(values, widths):
         row += f" {str(value).ljust(width)} |"
     print(row)
 
-def print_gibdd_table(records: list[GibddRecord]):
 
+def print_gibdd_table(records: list[GibddRecord]):
+    """
+    Выводит таблицу с записями ГИБДД в форматированном виде.
+
+    :param records: Список записей для отображения
+    """
     if not records:
         print("Таблица пуста")
         return
